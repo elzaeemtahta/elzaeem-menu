@@ -402,18 +402,56 @@ q.addEventListener('input',function(){
  clearTimeout(searchTimer);searchTimer=setTimeout(runSearch,90);
 });
 clear.addEventListener('click',function(){q.value='';q.dispatchEvent(new Event('input'));q.focus()});
-/* active chip */
-var chips={};
-document.querySelectorAll('.chip').forEach(function(ch){chips[ch.getAttribute('href').slice(1)]=ch});
-if('IntersectionObserver' in window){
- var io=new IntersectionObserver(function(es){es.forEach(function(e){
-  if(e.isIntersecting&&!document.body.classList.contains('searching')){
-   document.querySelectorAll('.chip.on').forEach(function(c){c.classList.remove('on')});
-   var ch=chips[e.target.id];if(ch){ch.classList.add('on');ch.scrollIntoView({block:'nearest',inline:'center'})}
-  }
- })},{rootMargin:'-160px 0px -65% 0px'});
- document.querySelectorAll('.cat').forEach(function(s){io.observe(s)});
+/* active chip: deterministic scrollspy.
+   On desktop two sections share a row (same top), so IntersectionObserver
+   fired for both and the last entry won - the neighbour turned red.
+   Here: clicking a chip/tile marks it red immediately and locks it while
+   its row is at the probe line; natural scrolling picks the last section
+   whose top passed under the sticky bar. */
+var chips={},chipList=document.querySelectorAll('.chip'),chipsBar=document.querySelector('.chips');
+chipList.forEach(function(ch){chips[ch.getAttribute('href').slice(1)]=ch});
+var catSecs=[].slice.call(document.querySelectorAll('.cat'));
+var activeId=null,lockId=null,lockUntil=0,spyTick=false;
+function setActive(id){
+ if(!id||id===activeId)return;activeId=id;
+ chipList.forEach(function(c){c.classList.toggle('on',c===chips[id])});
+ var ch=chips[id];
+ if(ch&&chipsBar&&chipsBar.scrollWidth>chipsBar.clientWidth){
+  chipsBar.scrollTo({left:ch.offsetLeft-(chipsBar.clientWidth-ch.offsetWidth)/2,behavior:'smooth'});
+ }
 }
+function spy(){
+ spyTick=false;
+ if(document.body.classList.contains('searching'))return;
+ var bar=document.getElementById('menuStart');
+ var probe=(bar?bar.getBoundingClientRect().bottom:150)+24;
+ var best=null,bestTop=-Infinity;
+ for(var i=0;i<catSecs.length;i++){
+  var s=catSecs[i];if(s.classList.contains('hidden'))continue;
+  var top=s.getBoundingClientRect().top;
+  if(top<=probe&&top>bestTop+2){best=s;bestTop=top}
+ }
+ if(lockId&&Date.now()<lockUntil){setActive(lockId);return}
+ if(!best){activeId=null;chipList.forEach(function(c){c.classList.remove('on')});return}
+ /* clicked section shares this row (desktop pair): keep it red */
+ if(lockId){
+  var locked=document.getElementById(lockId);
+  if(locked&&Math.abs(locked.getBoundingClientRect().top-bestTop)<=2){setActive(lockId);return}
+  lockId=null;
+ }
+ setActive(best.id);
+}
+function queueSpy(){if(!spyTick){spyTick=true;requestAnimationFrame(spy)}}
+window.addEventListener('scroll',queueSpy,{passive:true});
+window.addEventListener('resize',queueSpy);
+document.querySelectorAll('.chip,.tile').forEach(function(a){
+ a.addEventListener('click',function(){
+  var id=a.getAttribute('href').slice(1);
+  lockId=id;lockUntil=Date.now()+900;setActive(id);
+  setTimeout(queueSpy,60);setTimeout(queueSpy,400);
+ });
+});
+spy();
 var sheet=document.getElementById('sheet'),bg=document.getElementById('sheetBg');
 function toggleSheet(open){sheet.classList.toggle('open',open);bg.classList.toggle('open',open)}
 document.getElementById('fab').addEventListener('click',function(){toggleSheet(true)});var ho=document.getElementById('heroOrder');if(ho)ho.addEventListener('click',function(){toggleSheet(true)});
