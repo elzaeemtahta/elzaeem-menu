@@ -206,7 +206,7 @@ footer{padding:34px 20px 110px;background:radial-gradient(600px 300px at 50% 0%,
 .fphones{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .fphones a{border-radius:999px;padding:8px 20px;margin:0;color:var(--gold-soft);background:transparent}
 .fthanks{color:var(--muted);margin-top:20px;font-size:15px}
-.fsign{margin-top:26px;font-size:11px;color:rgba(180,178,170,.55)}
+.fsign{margin-top:26px;font-size:12.5px;color:rgba(180,178,170,.55)}
 .fsign a{display:inline;min-height:0;padding:0;margin:0;background:none;border:0;color:rgba(201,163,92,.65);font-size:11px;font-weight:600}
 #fab{width:52px;height:52px;min-height:52px;bottom:18px;left:16px;background:linear-gradient(135deg,rgba(217,34,49,.88),rgba(168,18,31,.88));box-shadow:0 8px 20px rgba(168,18,31,.32)}
 #fab svg{width:22px;height:22px}
@@ -255,6 +255,19 @@ body.searching .tiles,body.searching .chips{display:none!important}
 #sheet .grab{width:44px;height:5px;border-radius:99px;background:rgba(201,164,92,.55);margin:0 auto 14px}
 #sheet{touch-action:none}
 #sheet.dragging{transition:none}
+
+/* desktop / laptop only — mobile untouched */
+@media (min-width:1024px){.fsign{font-size:17px;font-weight:700}
+  .hero-in{max-width:760px}
+  .bar{padding-inline:24px}
+  .bar>*{max-width:1220px;margin-inline:auto}
+  .chips{flex-wrap:wrap;justify-content:center;overflow:visible}
+  main{max-width:1220px;padding:26px 24px 40px;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:22px}
+  .tiles{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:4px}
+  section.cat{margin:0}
+  #empty{grid-column:1/-1}
+  footer{max-width:1220px;margin:0 auto}
+}
 </style>
 </head>
 <body>
