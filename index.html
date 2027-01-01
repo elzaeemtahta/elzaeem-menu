@@ -276,7 +276,7 @@ body.searching .tiles,body.searching .chips{display:none!important}
   .fsign{font-size:18px;font-weight:700;color:rgba(201,198,188,.82)}
   .fsign a{font-size:18px;font-weight:800;color:var(--gold-soft);letter-spacing:.6px}
   .hero-in{max-width:920px;margin-inline:auto}
-  .bar{padding-inline:24px}
+  .bar{padding-inline:24px;background:linear-gradient(180deg,rgba(20,22,28,.985),rgba(13,14,18,.98))}
   .bar>*{width:min(94vw,1500px);max-width:none;margin-inline:auto}
   .chips{flex-wrap:wrap;justify-content:center;overflow:visible}
   main{width:min(94vw,1500px);max-width:none;margin-inline:auto;padding:28px 0 44px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:24px}
@@ -515,7 +515,7 @@ setTimeout(run,2600);})();
 section.cat.prep::before{transform:scaleX(.25);opacity:.35;transition:transform .9s var(--ease-premium),opacity .9s var(--ease-premium)}
 section.cat.prep.seen::before{transform:scaleX(1);opacity:.85}
 .chips{position:relative}
-#chipPill{position:absolute;top:50%;left:0;height:38px;border-radius:999px;background:var(--red);z-index:0;pointer-events:none;opacity:0;transition:transform .38s var(--ease-premium),width .38s var(--ease-premium),opacity .2s ease-out}
+#chipPill{position:absolute;top:0;left:0;height:38px;border-radius:999px;background:var(--red);z-index:0;pointer-events:none;opacity:0;transition:transform .38s var(--ease-premium),width .38s var(--ease-premium),opacity .2s ease-out}
 .chip{position:relative;z-index:1}
 body.pill-on .chip.on{background:transparent;border-color:transparent}
 #sheet{transition:transform .42s var(--ease-spring2)}
@@ -551,7 +551,7 @@ var nav=document.querySelector('.chips');if(!nav)return;
 var pill=document.createElement('i');pill.id='chipPill';nav.appendChild(pill);document.body.classList.add('pill-on');
 function move(){var on=nav.querySelector('.chip.on');if(!on){pill.style.opacity=0;return;}
  pill.style.width=on.offsetWidth+'px';pill.style.height=on.offsetHeight+'px';
- pill.style.transform='translate('+on.offsetLeft+'px,-50%)';pill.style.opacity=1;}
+ pill.style.transform='translate('+on.offsetLeft+'px,'+on.offsetTop+'px)';pill.style.opacity=1;}
 new MutationObserver(move).observe(nav,{attributes:true,subtree:true,attributeFilter:['class']});
 addEventListener('resize',move);nav.addEventListener('scroll',move,{passive:true});
 setTimeout(move,300);setTimeout(move,2800);
